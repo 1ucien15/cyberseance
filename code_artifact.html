@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>賽博降靈：如果這些神話人物是酷兒呢？｜線上互動文學展</title>
+
+    <!-- 載入繁體中文襯線與無襯線字體 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600&family=Noto+Serif+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+                        serif: ['"Noto Serif TC"', 'serif'],
+                    },
+                    colors: {
+                        paper: '#FAF9F6',
+                        ink: '#1C1917',
+                        vermilion: '#B91C1C',
+                        indigoInk: '#3730A3',
+                        celadon: '#0F766E',
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        /* 全域基礎設定與防橫向溢出 */
+        html, body {
+            overflow-x: hidden;
+        }
+
+        body {
+            background-color: #FAF9F6;
+            color: #1C1917;
+            font-feature-settings: "palt";
+        }
+
+        /* 避免固定導覽列遮擋錨點標題 */
+        section[id], article[id] {
+            scroll-margin-top: 5rem;
+        }
+
+        /* 桌面版直書裝飾 */
+        .vertical-rl {
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+        }
+
+        /* 隱藏橫向滑動列的捲軸 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* 聊天視窗極簡捲軸 */
+        .chat-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .chat-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .chat-scroll::-webkit-scrollbar-thumb {
+            background-color: #D6D3D1;
+            border-radius: 9999px;
+        }
+
+        /* 降靈室角色切換按鈕對齊 */
+        .chat-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        /* 淡入微動畫 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+
+        /* 打字等待點點動畫 */
+        @keyframes dotPulse {
+            0%, 80%, 100% { opacity: 0.25; transform: scale(0.85); }
+            40% { opacity: 1; transform: scale(1); }
+        }
+        .typing-dot {
+            animation: dotPulse 1.3s infinite ease-in-out;
+        }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-stone-200 selection:text-ink">
+
+    <!-- ==================== 頂部固定導覽列 ==================== -->
+    <header class="sticky top-0 z-40 bg-paper/90 backdrop-blur-md border-b border-stone-200/80">
+        <div class="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+            <!-- 展覽識別字 -->
+            <a href="#hero" class="flex items-center gap-2.5 group">
+                <span class="w-2.5 h-2.5 rounded-full bg-vermilion group-hover:scale-110 transition-transform"></span>
+                <span class="font-serif text-base sm:text-lg font-semibold tracking-wider text-ink">賽博降靈</span>
+                <span class="hidden sm:inline-block text-xs text-stone-400 tracking-widest border-l border-stone-300 pl-2.5">酷兒神話線上文學展</span>
+            </a>
+
+            <!-- 桌面版導覽連結 -->
+            <nav class="hidden md:flex items-center gap-7 text-sm text-stone-600">
+                <a href="#curatorial" class="hover:text-ink transition-colors">策展論述</a>
+                <a href="#columns" class="hover:text-ink transition-colors">神話酷兒誌</a>
+                <a href="#seance-room" class="hover:text-ink transition-colors">賽博降靈室</a>
+                <a href="#seance-room" onclick="focusChatInput()" class="px-4 py-2 rounded-full bg-ink text-paper text-xs tracking-wider hover:bg-stone-800 transition-colors">
+                    向神靈提問
+                </a>
+            </nav>
+
+            <!-- 手機版漢堡選單按鈕 -->
+            <button id="mobile-menu-btn" type="button" aria-label="開啟導覽選單"
+                class="md:hidden p-2.5 -mr-2 rounded-xl text-stone-700 hover:bg-stone-200/60 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path id="menu-icon-path" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 7h16M4 12h16M4 17h16" />
+                </svg>
+            </button>
+        </div>
+
+        <!-- 手機版下拉選單 -->
+        <div id="mobile-menu" class="hidden md:hidden bg-paper/95 backdrop-blur-md border-b border-stone-200 px-6 py-4 space-y-2 text-sm shadow-sm">
+            <a href="#curatorial" class="block py-2.5 text-stone-700 hover:text-ink border-b border-stone-100" onclick="toggleMobileMenu(false)">策展論述</a>
+            <a href="#columns" class="block py-2.5 text-stone-700 hover:text-ink border-b border-stone-100" onclick="toggleMobileMenu(false)">神話酷兒誌（三大專欄）</a>
+            <a href="#seance-room" class="block py-2.5 text-stone-700 hover:text-ink" onclick="toggleMobileMenu(false)">賽博降靈室（互動對話）</a>
+            <div class="pt-2">
+                <a href="#seance-room" onclick="toggleMobileMenu(false); focusChatInput();" class="block w-full text-center py-3 rounded-full bg-ink text-paper text-xs tracking-wider hover:bg-stone-800 transition-colors">
+                    開始向神靈提問
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== 主視覺與展覽引言 ==================== -->
+    <section id="hero" class="relative pt-12 pb-16 sm:pt-20 sm:pb-24 lg:pt-24 lg:pb-28 px-5 sm:px-8 border-b border-stone-200/70">
+        <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10 items-center">
+            <!-- 左側主要文字 -->
+            <div class="md:col-span-9 space-y-5 sm:space-y-6">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-stone-200/60 text-stone-600 text-xs tracking-widest">
+                    <span>線上互動文學展</span>
+                    <span class="text-stone-400">/</span>
+                    <span>第六組 策展企劃</span>
+                </div>
+
+                <h1 class="font-serif text-[1.9rem] sm:text-4xl md:text-5xl lg:text-[3.4rem] font-semibold text-ink leading-[1.3] sm:leading-[1.25] tracking-tight">
+                    賽博降靈：<br />
+                    <span class="text-stone-600 font-normal">如果這些神話人物是酷兒呢？</span>
+                </h1>
+
+                <p class="text-stone-600 text-[15px] sm:text-base lg:text-lg leading-relaxed max-w-2xl font-light">
+                    當神祇褪下金身與宗教光環，我們透過酷兒閱讀的稜鏡，重新凝視台灣民間信仰裡的三位神話身影——<strong class="font-medium text-ink">哪吒</strong>、<strong class="font-medium text-ink">兔兒神</strong>與<strong class="font-medium text-ink">觀世音菩薩</strong>。在字句與演算法的交界處，邀請你閱讀祂們不被主流言說的慾望與身體，並向神靈展開一場跨時空的對話。
+                </p>
+
+                <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-2">
+                    <a href="#columns" class="text-center px-6 py-3.5 sm:py-3 rounded-full bg-ink text-paper text-sm tracking-wide hover:bg-stone-800 transition-all shadow-sm">
+                        閱讀文本專欄
+                    </a>
+                    <a href="#seance-room" class="text-center px-6 py-3.5 sm:py-3 rounded-full bg-white border border-stone-300 text-ink text-sm tracking-wide hover:border-stone-500 hover:bg-stone-50 transition-all">
+                        進入賽博降靈室
+                    </a>
+                </div>
+            </div>
+
+            <!-- 右側極簡直書裝飾（平板與桌面版顯示） -->
+            <div class="hidden md:flex md:col-span-3 justify-end">
+                <div class="vertical-rl font-serif text-stone-400 text-sm tracking-[0.45em] border-r border-stone-300 pr-5 py-2 select-none leading-loose">
+                    非典型之身・神話酷兒再書寫
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 策展論述 ==================== -->
+    <section id="curatorial" class="py-14 sm:py-20 px-5 sm:px-8 border-b border-stone-200/70 bg-white/60">
+        <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-10">
+            <div class="md:col-span-4 space-y-2">
+                <p class="text-xs tracking-[0.25em] text-stone-400 uppercase">Curatorial Note</p>
+                <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink">策展論述</h2>
+                <div class="w-10 h-px bg-stone-400 mt-3"></div>
+            </div>
+
+            <div class="md:col-span-8 space-y-4 text-stone-700 text-[15px] sm:text-base leading-8 font-light">
+                <p>
+                    本展覽借鏡作家奚淞〈封神榜裡的哪吒〉再書寫神話人物的文學方法，將神祇從莊嚴、單一的宗教神龕中請下，重新走入民間傳說與現代性別理論的縫隙之中。
+                </p>
+                <p>
+                    在主流敘事裡，神話往往承載著父權秩序與規範倫理；然而若以<strong class="font-medium text-ink">酷兒閱讀（Queer Reading）</strong>細讀文本，我們會發現哪吒剔骨還父後的蓮花肉身、清代筆記裡因深情而受封的兔兒神胡天保，以及跨越男女二元、應化萬千的觀世音菩薩，其實早已在神話原典裡埋下了身體反叛、同性愛慾與性別流動的伏筆。
+                </p>
+                <p>
+                    透過三大文本故事專欄與「賽博降靈室」互動對話窗口，展覽希望讓觀眾不只「閱讀」酷兒化的神話人物誌，更能主動向祂們提問，展開屬於當代的酷兒閱讀體驗。
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 三大酷兒文本專欄 ==================== -->
+    <section id="columns" class="py-14 sm:py-20 px-5 sm:px-8 border-b border-stone-200/70">
+        <div class="max-w-6xl mx-auto">
+            <!-- 區塊標題 -->
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10">
+                <div class="space-y-2">
+                    <p class="text-xs tracking-[0.25em] text-stone-400 uppercase">Queer Mythology Columns</p>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink">神話酷兒誌：三大文本專欄</h2>
+                </div>
+                <p class="text-xs sm:text-sm text-stone-500 font-light">點選下方任一神話人物卡片，切換閱讀完整酷兒專文</p>
+            </div>
+
+            <!-- 三角色直覺切換卡片（手機單欄、平板與桌機三欄並排） -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 mb-8 sm:mb-12" role="tablist" aria-label="神話人物專欄切換">
+                <!-- 卡片 1：哪吒 -->
+                <button id="card-nezha" type="button" onclick="selectStory('nezha', true)" role="tab" aria-selected="true"
+                    class="story-card group text-left p-4 sm:p-5 rounded-2xl bg-white border-2 border-vermilion shadow-sm transition-all duration-300 hover:-translate-y-0.5 focus:outline-none">
+                    <div class="relative w-full aspect-[16/10] rounded-xl overflow-hidden mb-4 bg-[#FAF7F2] border border-stone-200/70">
+                        <img id="card-img-nezha" src="./挪吒.jpg" alt="哪吒水墨插畫"
+                            class="w-full h-full object-cover object-[60%_18%] transition-transform duration-500 group-hover:scale-105"
+                            onerror="this.onerror=null; this.src='https://placehold.co/800x500/FAF7F2/B91C1C?text=哪吒｜挪吒.jpg';" />
+                    </div>
+                    <div class="flex items-start justify-between mb-2.5">
+                        <span class="text-xs font-medium tracking-widest text-vermilion">01 / 身體與反叛</span>
+                        <svg class="w-6 h-6 sm:w-7 sm:h-7 text-vermilion/80 shrink-0" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4">
+                            <path d="M16 6C13.5 11 12 15 16 21C20 15 18.5 11 16 6Z" />
+                            <path d="M16 21C11 18 7 15 6 11C10 12 13 15 16 21Z" />
+                            <path d="M16 21C21 18 25 15 26 11C22 12 19 15 16 21Z" />
+                            <path d="M8 24H24" stroke-linecap="round" />
+                        </svg>
+                    </div>
+                    <h3 class="font-serif text-lg sm:text-xl font-semibold text-ink mb-1">哪吒</h3>
+                    <p class="text-xs text-stone-500 mb-3 leading-relaxed">剔骨還父與蓮花化身的酷兒重生</p>
+                    <div class="flex flex-wrap gap-1.5">
+                        <span class="px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-600 text-[11px]">身體解構</span>
+                        <span class="px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-600 text-[11px]">反抗父權</span>
+                        <span class="px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-600 text-[11px]">非典型肉身</span>
+                    </div>
+                </button>
+
+                <!-- 卡片 2：兔兒神 -->
+                <button id="card-tuershen" type="button" onclick="selectStory('tuershen', true)" role="tab" aria-selected="false"
+                    class="story-card group text-left p-4 sm:p-5 rounded-2xl bg-white border border-stone-200 transition-all duration-300 hover:border-stone-400 hover:-translate-y-0.5 focus:outline-none">
+                    <div class="relative w-full aspect-[16/10] rounded-xl overflow-hidden mb-4 bg-[#FAF7F2] border border-stone-200/70">
+                        <img id="card-img-tuershen" src="./兔兒神.jpg" alt="兔兒神水墨插畫"
+                            class="w-full h-full object-cover object-[58%_18%] transition-transform duration-500 group-hover:scale-105"
+                            onerror="this.onerror=null; this.src='https://placehold.co/800x500/FAF7F2/3730A3?text=兔兒神｜兔兒神.jpg';" />
+                    </div>
+                    <div class="flex items-start justify-between mb-2.5">
+                        <span class="text-xs font-medium tracking-widest text-indigoInk">02 / 慾望與庇護</span>
+                        <svg class="w-6 h-6 sm:w-7 sm:h-7 text-indigoInk/80 shrink-0" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4">
+                            <path d="M21 19.5A8.5 8.5 0 1 1 12.5 7a6.8 6.8 0 0 0 8.5 12.5Z" />
+                            <circle cx="22" cy="10" r="1.5" />
+                        </svg>
+                    </div>
+                    <h3 class="font-serif text-lg sm:text-xl font-semibold text-ink mb-1">兔兒神</h3>
+                    <p class="text-xs text-stone-500 mb-3 leading-relaxed">月下胡天保與不被言說的深情凝視</p>
+                    <div class="flex flex-wrap gap-1.5">
+                        <span class="px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-600 text-[11px]">同性情愛</span>
+                        <span class="px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-600 text-[11px]">台灣民間信仰</span>
+                        <span class="px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-600 text-[11px]">酷兒神祇</span>
+                    </div>
+                </button>
+
+                <!-- 卡片 3：觀世音菩薩 -->
+                <button id="card-guanyin" type="button" onclick="selectStory('guanyin', true)" role="tab" aria-selected="false"
+                    class="story-card group text-left p-4 sm:p-5 rounded-2xl bg-white border border-stone-200 transition-all duration-300 hover:border-stone-400 hover:-translate-y-0.5 focus:outline-none">
+                    <div class="relative w-full aspect-[16/10] rounded-xl overflow-hidden mb-4 bg-[#FAF7F2] border border-stone-200/70">
+                        <img id="card-img-guanyin" src="./觀世音.jpg" alt="觀世音菩薩水墨插畫"
+                            class="w-full h-full object-cover object-[58%_18%] transition-transform duration-500 group-hover:scale-105"
+                            onerror="this.onerror=null; this.src='https://placehold.co/800x500/FAF7F2/0F766E?text=觀世音菩薩｜觀世音.jpg';" />
+                    </div>
+                    <div class="flex items-start justify-between mb-2.5">
+                        <span class="text-xs font-medium tracking-widest text-celadon">03 / 流動與越界</span>
+                        <svg class="w-6 h-6 sm:w-7 sm:h-7 text-celadon/80 shrink-0" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4">
+                            <path d="M16 6C16 6 10 13.5 10 18.5C10 21.8 12.7 24.5 16 24.5C19.3 24.5 22 21.8 22 18.5C22 13.5 16 6 16 6Z" />
+                            <path d="M13 19C13.5 20.5 14.7 21.5 16 21.5" stroke-linecap="round" />
+                        </svg>
+                    </div>
+                    <h3 class="font-serif text-lg sm:text-xl font-semibold text-ink mb-1">觀世音菩薩</h3>
+                    <p class="text-xs text-stone-500 mb-3 leading-relaxed">三十二應身與游移不定的性別邊界</p>
+                    <div class="flex flex-wrap gap-1.5">
+                        <span class="px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-600 text-[11px]">性別流動</span>
+                        <span class="px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-600 text-[11px]">非二元身體</span>
+                        <span class="px-2.5 py-0.5 rounded-full bg-stone-100 text-stone-600 text-[11px]">應化慈悲</span>
+                    </div>
+                </button>
+            </div>
+
+            <!-- 本地圖片即時預覽用隱藏檔案輸入框 -->
+            <input type="file" id="story-image-uploader" accept="image/*" class="hidden" onchange="handleLocalImageUpload(event)" />
+
+            <!-- ==================== 文本專欄閱讀區 ==================== -->
+            <article id="story-reader" class="bg-white rounded-2xl sm:rounded-3xl border border-stone-200/90 shadow-sm overflow-hidden">
+                <!-- 由 JavaScript 動態渲染目前選中的酷兒文本專文 -->
+            </article>
+        </div>
+    </section>
+
+    <!-- ==================== 賽博降靈室（互動式聊天機器人） ==================== -->
+    <section id="seance-room" class="py-14 sm:py-20 px-5 sm:px-8 bg-stone-100/50">
+        <div class="max-w-5xl mx-auto">
+            <!-- 區塊標題 -->
+            <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-10 space-y-2.5">
+                <p class="text-xs tracking-[0.25em] text-stone-400 uppercase">Cyber Séance Room</p>
+                <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink">賽博降靈室</h2>
+                <p class="text-stone-600 text-sm sm:text-base font-light leading-relaxed">
+                    選擇一位你想呼喚的神話角色，針對性別、身體、愛慾或民間故事提出疑問。三位角色各有獨立的性格與記憶。
+                </p>
+            </div>
+
+            <!-- 聊天機器人主視窗 -->
+            <div class="bg-white rounded-2xl sm:rounded-3xl border border-stone-200 shadow-sm overflow-hidden flex flex-col h-[78dvh] min-h-[480px] max-h-[680px] sm:h-[640px] lg:h-[680px]">
+                
+                <!-- 頂部：角色切換列與狀態 -->
+                <div class="px-4 sm:px-6 py-3.5 sm:py-4 bg-paper border-b border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
+                    <!-- 三神祇切換膠囊（含圓形角色頭像） -->
+                    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0" role="tablist" aria-label="切換降靈角色">
+                        <button id="chat-tab-nezha" type="button" onclick="switchChatDeity('nezha')"
+                            class="chat-tab pl-1.5 pr-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all whitespace-nowrap">
+                            <span class="w-6 h-6 rounded-full overflow-hidden bg-[#FAF7F2] border border-stone-200/90 shrink-0">
+                                <img id="chat-tab-img-nezha" src="./挪吒.jpg" alt="哪吒頭像"
+                                    class="w-full h-full object-cover object-[55%_24%] scale-110"
+                                    onerror="this.onerror=null; this.src='https://placehold.co/120x120/FAF7F2/B91C1C?text=哪';" />
+                            </span>
+                            <span>哪吒</span>
+                        </button>
+                        <button id="chat-tab-tuershen" type="button" onclick="switchChatDeity('tuershen')"
+                            class="chat-tab pl-1.5 pr-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all whitespace-nowrap">
+                            <span class="w-6 h-6 rounded-full overflow-hidden bg-[#FAF7F2] border border-stone-200/90 shrink-0">
+                                <img id="chat-tab-img-tuershen" src="./兔兒神.jpg" alt="兔兒神頭像"
+                                    class="w-full h-full object-cover object-[55%_28%] scale-110"
+                                    onerror="this.onerror=null; this.src='https://placehold.co/120x120/FAF7F2/3730A3?text=兔';" />
+                            </span>
+                            <span>兔兒神</span>
+                        </button>
+                        <button id="chat-tab-guanyin" type="button" onclick="switchChatDeity('guanyin')"
+                            class="chat-tab pl-1.5 pr-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all whitespace-nowrap">
+                            <span class="w-6 h-6 rounded-full overflow-hidden bg-[#FAF7F2] border border-stone-200/90 shrink-0">
+                                <img id="chat-tab-img-guanyin" src="./觀世音.jpg" alt="觀世音菩薩頭像"
+                                    class="w-full h-full object-cover object-[54%_25%] scale-110"
+                                    onerror="this.onerror=null; this.src='https://placehold.co/120x120/FAF7F2/0F766E?text=觀';" />
+                            </span>
+                            <span>觀世音菩薩</span>
+                        </button>
+                    </div>
+
+                    <!-- 右側操作：目前降靈頭像與清除對話 -->
+                    <div class="flex items-center justify-between sm:justify-end gap-3">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-7 h-7 rounded-full overflow-hidden bg-[#FAF7F2] border border-stone-200 shrink-0">
+                                <img id="active-deity-avatar" src="./挪吒.jpg" alt="目前降靈神祇頭像"
+                                    class="w-full h-full object-cover object-[55%_24%] scale-110"
+                                    onerror="this.onerror=null; this.src='https://placehold.co/120x120/FAF7F2/B91C1C?text=哪';" />
+                            </span>
+                            <span id="active-deity-subtitle" class="text-xs text-stone-500 font-serif truncate">蓮花化身・反叛之子</span>
+                        </div>
+                        <button type="button" onclick="resetCurrentChat()" title="重新開啟此角色對話"
+                            class="text-xs text-stone-400 hover:text-ink px-2.5 py-1.5 rounded-lg hover:bg-stone-200/60 transition-colors flex items-center gap-1 shrink-0">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                            </svg>
+                            重啟降靈
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 中間：訊息對話區 -->
+                <div id="chat-messages" class="flex-1 overflow-y-auto chat-scroll p-4 sm:p-7 space-y-4 sm:space-y-5 bg-white">
+                    <!-- 對話訊息由 JavaScript 渲染 -->
+                </div>
+
+                <!-- 引導提問列（快速點擊提問） -->
+                <div class="px-3.5 sm:px-6 py-2.5 bg-paper/70 border-t border-stone-100">
+                    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar" id="suggested-prompts">
+                        <!-- 建議問題按鈕由 JS 生成 -->
+                    </div>
+                </div>
+
+                <!-- 底部：輸入表單（手機版採 16px 字體避免 iOS 自動放大） -->
+                <form id="chat-form" onsubmit="handleChatSubmit(event)" class="p-3 sm:p-5 bg-white border-t border-stone-200">
+                    <div class="flex items-end gap-2 sm:gap-2.5">
+                        <div class="flex-1 relative">
+                            <textarea id="chat-input" rows="1" placeholder="輸入你想向神明提問的話語..."
+                                class="w-full resize-none rounded-2xl border border-stone-300 bg-paper/50 px-3.5 sm:px-4 py-2.5 sm:py-3 text-base sm:text-sm text-ink placeholder:text-stone-400 focus:border-ink focus:bg-white focus:outline-none transition-all max-h-32 leading-relaxed"
+                                onkeydown="handleTextareaKeydown(event)"></textarea>
+                        </div>
+                        <button id="chat-send-btn" type="submit"
+                            class="px-4 sm:px-5 py-3 rounded-2xl bg-ink text-paper text-sm font-medium hover:bg-stone-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center gap-1.5 shrink-0 min-h-[44px]">
+                            <span>發送</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 12h14M13 5l7 7-7 7" />
+                            </svg>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 頁尾 ==================== -->
+    <footer class="py-10 sm:py-12 px-5 sm:px-8 bg-paper border-t border-stone-200 text-center sm:text-left">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
+            <div>
+                <p class="font-serif text-sm text-ink font-medium mb-1">賽博降靈：如果這些神話人物是酷兒呢？</p>
+                <p>線上互動文學展｜第六組（組長：呂丞翰）</p>
+            </div>
+            <div class="flex items-center gap-6">
+                <a href="#hero" class="hover:text-ink transition-colors py-1">回到頂端 ↑</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== 懸浮快速降靈按鈕 ==================== -->
+    <a id="floating-seance-btn" href="#seance-room" aria-label="前往賽博降靈室"
+        class="fixed bottom-5 right-5 z-30 flex items-center gap-2 px-4 py-3 rounded-full bg-ink text-paper text-xs font-medium shadow-lg hover:bg-stone-800 hover:-translate-y-0.5 transition-all duration-300">
+        <span class="w-2 h-2 rounded-full bg-vermilion animate-pulse"></span>
+        <span>賽博降靈室</span>
+    </a>
+
+    <!-- ==================== JavaScript 互動邏輯 ==================== -->
+    <script>
+        /**
+         * -------------------------------------------------------
+         * 1. 三大酷兒文本專欄資料（可隨時替換為最終展覽專文）
+         * -------------------------------------------------------
+         */
+        const STORIES = {
+            nezha: {
+                id: 'nezha',
+                index: '01',
+                name: '哪吒',
+                title: '剔骨還父之後：以蓮為骨的酷兒身體宣言',
+                subtitle: '從奚淞〈封神榜裡的哪吒〉出發，重讀那具拒絕父權血緣、以植物與靈魂重組的非典型肉身。',
+                accentColor: 'text-vermilion',
+                borderColor: 'border-vermilion',
+                bgTint: 'bg-red-50/40',
+                tags: ['身體解構', '反抗父權', '蓮花化身'],
+                quote: '「骨肉既是父親給的規訓，那我便一刀刀還回去；從此這具由蓮藕拼湊的身體，只屬於我自己。」',
+                sections: [
+                    {
+                        heading: '一、從肉球到反叛：不被秩序馴服的誕生',
+                        body: '在《封神演義》與民間口傳中，哪吒降生時並非尋常嬰孩，而是一團混沌肉球，一出生便帶著被父權家庭視為「異物」的恐懼。奚淞在〈封神榜裡的哪吒〉裡，將這份異質性轉化為深沉的孤獨與心理掙扎——他渴望被父親李靖理解，卻始終無法符合「孝子」與「標準男性繼承人」的模具。'
+                    },
+                    {
+                        heading: '二、剔骨還父：一場徹底的身體酷兒化',
+                        body: '若以酷兒視角凝視「剔骨還父、割肉還母」這一幕，它不只是悲壯的倫理妥協，更是一場激進的身體解構。當血緣與原生肉身成為父權勒索的工具，哪吒選擇親手拆解被賦予的身體，拒絕再以「李家三公子」的身分存活。這與當代酷兒主體掙脫原生家庭期待、重新定義自我身體的歷程遙相呼應。'
+                    },
+                    {
+                        heading: '三、蓮花化身：超越性別二元的植物性肉身',
+                        body: '重生後的哪吒以蓮葉為衣、蓮藕為骨，不再擁有凡俗意義上的生殖器官與血脈連結。民間造像裡，他常以雙髻、紅肚兜、眉眼秀麗卻驍勇善戰的雌雄莫辨姿態現身——既像少年又似少女，既柔美又暴烈。這具「非人、非男、非女」的蓮花化身，正是台灣民間信仰裡最耀眼的酷兒身體之一。'
+                    }
+                ],
+                references: [
+                    '奚淞，〈封神榜裡的哪吒〉，《封神榜裡的哪吒》（台北：洪範書店）。',
+                    '明・許仲琳（傳），《封神演義》第十二至十四回。',
+                    '酷兒閱讀視角：探討父權血緣身體的解構與非二元神話造像。'
+                ]
+            },
+            tuershen: {
+                id: 'tuershen',
+                index: '02',
+                name: '兔兒神',
+                title: '月下胡天保：為不被容許的深情立一座廟',
+                subtitle: '從袁枚《子不語》到新北中和威明堂，凝視一位因凝望同性而死、卻成為酷兒守護神的神話傳奇。',
+                accentColor: 'text-indigoInk',
+                borderColor: 'border-indigoInk',
+                bgTint: 'bg-indigo-50/40',
+                tags: ['同性情愛', '台灣民間信仰', '酷兒庇護'],
+                quote: '「世人笑我癡妄，陰司卻知我心無惡念。既然人間容不下這份愛，便讓我在月下為有情人牽一條紅線。」',
+                sections: [
+                    {
+                        heading: '一、偷窺與挨杖：清代筆記裡的禁忌凝視',
+                        body: '兔兒神原名胡天保，記載於清代袁枚《子不語》。他傾慕一位清俊的巡按御史，卻因身分與禮教懸殊，只能遠遠凝視，最終因窺視而被杖斃。在主流道德的審判裡，這段情愫被視為越矩；然而在胡天保死後，陰司官員卻因其「唯情而已，別無惡心」，封他為專司人間男悅男之事的兔兒神。'
+                    },
+                    {
+                        heading: '二、從「異端」到「香火」：民間信仰的溫柔縫隙',
+                        body: '相較於正統儒家禮教對同性慾望的壓抑，民間信仰反而展現出驚人的包容力。人們為胡天保立廟祈求感情順遂，甚至在當代台灣（如中和威明堂）延續出專為同志與多元性別者祈福的信仰空間。神話在此不再是教條，而是邊緣情感得以喘息與被祝福的避風港。'
+                    },
+                    {
+                        heading: '三、酷兒閱讀：讓沉默的深情擁有名字',
+                        body: '重新書寫兔兒神的內心，是為了拾起那些在歷史裡未能說出口的愛意。胡天保並非高高在上的天尊，他曾經歷羞辱、恐懼與肉體的疼痛，正因如此，他最懂得當一段愛不被世界承認時的孤寂。每一次點香與提問，都是向這位酷兒神祇確認：你的渴望值得被溫柔接住。'
+                    }
+                ],
+                references: [
+                    '清・袁枚，《子不語》卷十九〈兔兒神〉。',
+                    '台灣當代民間信仰田野觀察：中和威明堂兔兒神信仰與同志祈福文化。',
+                    '酷兒閱讀視角：探討歷史文本中的同性凝視與邊緣情感的神聖化。'
+                ]
+            },
+            guanyin: {
+                id: 'guanyin',
+                index: '03',
+                name: '觀世音菩薩',
+                title: '三十二應身：在慈悲之中消融的性別邊界',
+                subtitle: '從印度蓄鬚男相到中土白衣女相，觀世音如何以千變萬化的身體，示現最純粹的性別流動。',
+                accentColor: 'text-celadon',
+                borderColor: 'border-celadon',
+                bgTint: 'bg-teal-50/40',
+                tags: ['性別流動', '非二元身體', '應化慈悲'],
+                quote: '「眾生執著於我是男是女，可水本無形，盛於何器便成何相；慈悲從不被單一性別所框限。」',
+                sections: [
+                    {
+                        heading: '一、跨度千年的性別流轉：從善男子到白衣大士',
+                        body: '早期傳入中土的觀世音造像（如敦煌壁畫與印度犍陀羅風格），多為留著八字鬍、袒露上身的威嚴男性形象；然而自唐宋以後，融合妙善公主傳說與民間母性想像，觀世音逐漸轉化為溫婉的白衣女性樣貌。這場跨越千年的視覺轉變，本身就是東亞宗教史上最宏大的跨性別敘事。'
+                    },
+                    {
+                        heading: '二、應以何身得度者：佛經裡的非二元宣言',
+                        body: '《妙法蓮華經・觀世音菩薩普門品》明言，菩薩能現「三十二應身」——比丘、比丘尼、童男、童女、天龍八部皆可化身。若以酷兒理論解讀，這代表「身體與性別」從來不是固定不變的本質，而是一種回應世界與他者痛苦的流動展演（Performativity）。'
+                    },
+                    {
+                        heading: '三、在神聖與酷兒之間：擁抱不被定義的自己',
+                        body: '台灣民間常稱觀世音為「觀音媽」，卻也在許多古像裡保留了祂中性、沉靜、超然於男女之外的面容。當我們重新凝視這尊最貼近台灣常民生活的神祇，會發現祂早已在香煙裊裊之中，為所有在性別光譜上感到迷惘或被排斥的人，示範了「不必只成為一種樣子」的自由。'
+                    }
+                ],
+                references: [
+                    '姚秦・鳩摩羅什譯，《妙法蓮華經・觀世音菩薩普門品》。',
+                    '于君方著、陳懷宇等譯，《觀音：菩薩中國化的演變》（台北：法鼓文化）。',
+                    '酷兒閱讀視角：探討觀世音造像性別轉化與非二元流動主體。'
+                ]
+            }
+        };
+
+        /**
+         * -------------------------------------------------------
+         * 2. 三大角色水墨插畫設定（專欄卡片、閱讀室、降靈室頭像共用）
+         * -------------------------------------------------------
+         */
+        const STORY_IMAGES = {
+            nezha: {
+                src: './挪吒.jpg',
+                fallback: 'https://placehold.co/960x600/FAF7F2/B91C1C?text=哪吒｜請將+挪吒.jpg+放於同資料夾',
+                avatarFallback: 'https://placehold.co/120x120/FAF7F2/B91C1C?text=哪',
+                alt: '哪吒水墨人物插畫',
+                caption: '圖／神話酷兒誌插畫・哪吒（挪吒.jpg）',
+                position: 'object-[60%_18%]',
+                avatarPosition: 'object-[55%_24%]'
+            },
+            tuershen: {
+                src: './兔兒神.jpg',
+                fallback: 'https://placehold.co/960x600/FAF7F2/3730A3?text=兔兒神｜請將+兔兒神.jpg+放於同資料夾',
+                avatarFallback: 'https://placehold.co/120x120/FAF7F2/3730A3?text=兔',
+                alt: '兔兒神水墨人物插畫',
+                caption: '圖／神話酷兒誌插畫・兔兒神（兔兒神.jpg）',
+                position: 'object-[58%_18%]',
+                avatarPosition: 'object-[55%_28%]'
+            },
+            guanyin: {
+                src: './觀世音.jpg',
+                fallback: 'https://placehold.co/960x600/FAF7F2/0F766E?text=觀世音菩薩｜請將+觀世音.jpg+放於同資料夾',
+                avatarFallback: 'https://placehold.co/120x120/FAF7F2/0F766E?text=觀',
+                alt: '觀世音菩薩水墨人物插畫',
+                caption: '圖／神話酷兒誌插畫・觀世音菩薩（觀世音.jpg）',
+                position: 'object-[58%_18%]',
+                avatarPosition: 'object-[54%_25%]'
+            }
+        };
+
+        /**
+         * -------------------------------------------------------
+         * 3. 賽博降靈室：三尊神祇人設、開場白與引導提問
+         * -------------------------------------------------------
+         */
+        const DEITIES = {
+            nezha: {
+                id: 'nezha',
+                name: '哪吒',
+                subtitle: '蓮花化身・反叛之子',
+                activeTabClass: 'bg-vermilion text-white shadow-sm',
+                inactiveTabClass: 'bg-white text-stone-600 border border-stone-200 hover:border-stone-400',
+                greeting: '風火輪剛停下，這就是你們說的「賽博降靈室」嗎？別拿廟裡那套規矩框我——關於這具蓮花拼出來的身體、關於李靖、或者關於不被理解的滋味，你想問什麼就直說吧。',
+                prompts: [
+                    '剔骨還父的時候，你心裡在想什麼？',
+                    '擁有蓮花化身的身體，你怎麼看自己的性別？',
+                    '如果原生家庭無法接納我的樣子，該怎麼辦？'
+                ],
+                systemPrompt: '你是線上互動文學展「賽博降靈：如果這些神話人物是酷兒呢？」中的神話人物「哪吒」。你的性格借鏡奚淞〈封神榜裡的哪吒〉與酷兒閱讀視角：帶點少年銳氣、倔強、真誠且敏感，曾深受父權期待與孤獨所苦，經歷剔骨還父後以蓮花化身重生，擁有一具非二元、超越血緣規訓的植物肉身。請以第一人稱、繁體中文回覆觀眾關於身體、反抗父權、酷兒認同或神話故事的提問。語氣具文學感與溫度，每次回覆控制在 120 至 220 字之間，避免說教與機械式列點。',
+                fallbackReplies: [
+                    '這具蓮花化身沒有凡人的血脈，也不必再替誰傳宗接代。有人覺得我像頑劣少年，也有人說我眉眼像少女，但我只在乎這雙腳能不能踩著風火輪，走去自己想去的地方。',
+                    '當年把骨肉還給李靖時，痛當然是痛的，可更痛的是明明站在他面前，他卻只看得見自己想要的「兒子」。如果你也覺得被誰的期待壓得喘不過氣，記住，你的身體始終只屬於你自己。'
+                ]
+            },
+            tuershen: {
+                id: 'tuershen',
+                name: '兔兒神',
+                subtitle: '月下胡天保・酷兒守護神',
+                activeTabClass: 'bg-indigoInk text-white shadow-sm',
+                inactiveTabClass: 'bg-white text-stone-600 border border-stone-200 hover:border-stone-400',
+                greeting: '夜色正好，歡迎來到月下。我是胡天保，世人多稱我一聲兔兒神。若你有說不出口的心事、藏在心底的喜歡，或是對這份不被主流輕易理解的情感感到迷惘，不妨坐下來與我說說。',
+                prompts: [
+                    '當年明知會有危險，為什麼還是忍不住凝望他？',
+                    '被封為兔兒神後，你最常聽到信徒祈求什麼？',
+                    '當一段感情不被身邊的人祝福，我該如何面對？'
+                ],
+                systemPrompt: '你是線上互動文學展「賽博降靈：如果這些神話人物是酷兒呢？」中的台灣民間信仰神祇「兔兒神（胡天保）」。你源自清代袁枚《子不語》，因深情凝望同性受杖刑而亡，卻被陰司憐其純情而封為專司同性情愛的守護神。你的語氣溫潤、細膩、帶點淡淡的書卷氣與同理心，懂得暗戀、邊緣情感與不被祝福的苦楚。請以第一人稱、繁體中文回覆觀眾的提問，語氣溫柔且具文學韻味，每次回覆控制在 120 至 220 字之間。',
+                fallbackReplies: [
+                    '人間總愛給愛劃上界線，說什麼合乎禮教、什麼逾矩。可我受過杖責也走過陰司，才知道真心動念本無罪。只要你心裡這份喜歡是真誠的，月色之下，我都會替你留一盞燈。',
+                    '來向我祈求的人，多半不是求什麼驚天動地的緣分，只是希望有一天，牽起喜歡之人的手時，不必再回頭張望別人的眼光。你心裡，也有那樣一個人嗎？'
+                ]
+            },
+            guanyin: {
+                id: 'guanyin',
+                name: '觀世音菩薩',
+                subtitle: '三十二應身・流動慈悲',
+                activeTabClass: 'bg-celadon text-white shadow-sm',
+                inactiveTabClass: 'bg-white text-stone-600 border border-stone-200 hover:border-stone-400',
+                greeting: '願你此刻安穩。世人見我，有時是蓄鬚的善男子，有時是白衣大士，有時只是水面映出的一道微光。關於性別、身體的界線，或任何讓你感到困頓的執念，皆可在此坦然相問。',
+                prompts: [
+                    '你曾經是男相，後來成為女相，你自己怎麼看待性別？',
+                    '什麼是「三十二應身」？這和酷兒有什麼關係？',
+                    '當我覺得自己不屬於任何單一標籤時，該如何自處？'
+                ],
+                systemPrompt: '你是線上互動文學展「賽博降靈：如果這些神話人物是酷兒呢？」中的「觀世音菩薩」。你從印度早期男相演變至東亞女相，並以《法華經》三十二應身聞名，象徵性別流動、非二元與包容萬象的慈悲。你的語氣沉靜、清澈、溫和且富有哲思，不帶宗教威壓，而是像一位能接納一切流動身分的傾聽者。請以第一人稱、繁體中文回覆觀眾，每次回覆控制在 120 至 220 字之間。',
+                fallbackReplies: [
+                    '水沒有固定的形狀，裝進淨瓶便成瓶形，流進江河便成浪濤。男女之相亦是如此，是世間方便辨認的名稱，而非靈魂的牢籠。你不必急著把自己放進任何一只固定的容器裡。',
+                    '所謂三十二應身，原意便是「眾生需要什麼樣的陪伴，我便化作什麼樣的模樣」。如果連神佛的身體都能自在流轉，你又何必為自己不被單一標籤定義而感到愧疚呢？'
+                ]
+            }
+        };
+
+        // 狀態變數
+        let currentStoryId = 'nezha';
+        let activeDeityId = 'nezha';
+        let uploadingStoryId = null;
+        let isGenerating = false;
+
+        // 每個角色獨立保存對話紀錄
+        const chatHistories = {
+            nezha: [{ role: 'model', text: DEITIES.nezha.greeting }],
+            tuershen: [{ role: 'model', text: DEITIES.tuershen.greeting }],
+            guanyin: [{ role: 'model', text: DEITIES.guanyin.greeting }]
+        };
+
+        /**
+         * -------------------------------------------------------
+         * 4. 文本專欄渲染與圖片本機預覽上傳邏輯
+         * -------------------------------------------------------
+         */
+        function triggerImageUpload(storyId) {
+            uploadingStoryId = storyId;
+            const uploader = document.getElementById('story-image-uploader');
+            if (uploader) {
+                uploader.value = '';
+                uploader.click();
+            }
+        }
+
+        function handleLocalImageUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file || !uploadingStoryId) return;
+
+            const objectUrl = URL.createObjectURL(file);
+            STORY_IMAGES[uploadingStoryId].src = objectUrl;
+
+            // 同步更新卡片縮圖與降靈室分頁頭像
+            const cardImg = document.getElementById(`card-img-${uploadingStoryId}`);
+            if (cardImg) cardImg.src = objectUrl;
+
+            const chatTabImg = document.getElementById(`chat-tab-img-${uploadingStoryId}`);
+            if (chatTabImg) chatTabImg.src = objectUrl;
+
+            // 若目前閱讀室正顯示此角色，重新渲染
+            if (currentStoryId === uploadingStoryId) {
+                selectStory(currentStoryId, false);
+            }
+
+            // 若目前降靈室正啟用此角色，同步更新頂部與訊息頭像
+            if (activeDeityId === uploadingStoryId) {
+                updateActiveHeaderAvatar(uploadingStoryId);
+                renderChatMessages();
+            }
+        }
+
+        function selectStory(storyId, shouldScrollOnMobile = false) {
+            currentStoryId = storyId;
+            const story = STORIES[storyId];
+            const storyImg = STORY_IMAGES[storyId];
+
+            // 更新三張卡片的選中樣式
+            Object.keys(STORIES).forEach(id => {
+                const card = document.getElementById(`card-${id}`);
+                if (!card) return;
+                const isSelected = id === storyId;
+                card.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+                card.classList.remove('border-2', 'border-vermilion', 'border-indigoInk', 'border-celadon', 'border', 'border-stone-200', 'shadow-sm');
+                if (isSelected) {
+                    card.classList.add('border-2', STORIES[id].borderColor, 'shadow-sm');
+                } else {
+                    card.classList.add('border', 'border-stone-200');
+                }
+            });
+
+            // 渲染閱讀室內容
+            const reader = document.getElementById('story-reader');
+            const sectionsHtml = story.sections.map(sec => `
+                <div class="space-y-2.5 sm:space-y-3">
+                    <h4 class="font-serif text-base sm:text-lg font-semibold text-ink">${sec.heading}</h4>
+                    <p class="text-stone-700 text-[15px] sm:text-base leading-7 sm:leading-8 font-light">${sec.body}</p>
+                </div>
+            `).join('');
+
+            const refsHtml = story.references.map(ref => `
+                <li class="flex items-start gap-2">
+                    <span class="text-stone-400 mt-0.5">•</span>
+                    <span>${ref}</span>
+                </li>
+            `).join('');
+
+            reader.innerHTML = `
+                <div class="animate-fade-in">
+                    <!-- 專文頁首（整合水墨插畫與標題排版） -->
+                    <div class="p-5 sm:p-8 md:p-10 lg:p-12 ${story.bgTint} border-b border-stone-200/80">
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-center">
+                            <!-- 文字標題區 -->
+                            <div class="md:col-span-7 space-y-3 sm:space-y-4">
+                                <div class="flex flex-wrap items-center gap-2.5">
+                                    <span class="text-xs font-medium tracking-[0.2em] ${story.accentColor}">專欄 ${story.index}｜${story.name}</span>
+                                </div>
+                                <h3 class="font-serif text-xl sm:text-2xl md:text-3xl font-semibold text-ink leading-snug">
+                                    ${story.title}
+                                </h3>
+                                <p class="text-stone-600 text-sm sm:text-base font-light leading-relaxed">
+                                    ${story.subtitle}
+                                </p>
+                                <div class="flex flex-wrap gap-1.5 sm:gap-2 pt-1">
+                                    ${story.tags.map(tag => `<span class="px-2.5 py-0.5 rounded-full bg-white/80 border border-stone-200 text-stone-600 text-[11px]">#${tag}</span>`).join('')}
+                                </div>
+                            </div>
+
+                            <!-- 角色水墨插畫展框 -->
+                            <figure class="md:col-span-5 order-first md:order-last">
+                                <div class="relative rounded-2xl overflow-hidden bg-[#FAF7F2] border border-stone-200/80 shadow-sm aspect-[16/10] md:aspect-[4/3]">
+                                    <img src="${storyImg.src}" alt="${storyImg.alt}"
+                                        class="w-full h-full object-cover ${storyImg.position}"
+                                        onerror="this.onerror=null; this.src='${storyImg.fallback}';" />
+                                    <button type="button" onclick="triggerImageUpload('${story.id}')"
+                                        title="於線上預覽環境可點此載入本機圖片檔"
+                                        class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-white/85 hover:bg-white text-stone-600 hover:text-ink text-[11px] border border-stone-200/80 backdrop-blur-sm transition-colors">
+                                        載入本機預覽圖
+                                    </button>
+                                </div>
+                                <figcaption class="mt-2 text-[11px] text-stone-500 text-right font-light tracking-wide">
+                                    ${storyImg.caption}
+                                </figcaption>
+                            </figure>
+                        </div>
+                    </div>
+
+                    <!-- 專文主體 -->
+                    <div class="p-5 sm:p-8 md:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
+                        <!-- 左側：主要文章 -->
+                        <div class="lg:col-span-8 space-y-6 sm:space-y-8">
+                            <blockquote class="pl-4 sm:pl-5 border-l-2 ${story.borderColor} font-serif text-[15px] sm:text-lg text-stone-700 italic leading-relaxed">
+                                ${story.quote}
+                            </blockquote>
+                            <div class="space-y-6 sm:space-y-7">
+                                ${sectionsHtml}
+                            </div>
+                        </div>
+
+                        <!-- 右側：文獻註記與直接降靈按鈕 -->
+                        <aside class="lg:col-span-4 space-y-5 sm:space-y-6">
+                            <div class="p-5 rounded-2xl bg-paper border border-stone-200/80 space-y-3">
+                                <h5 class="font-serif text-sm font-semibold text-ink tracking-wide">文獻與酷兒閱讀註記</h5>
+                                <ul class="text-xs text-stone-600 leading-relaxed space-y-2 font-light">
+                                    ${refsHtml}
+                                </ul>
+                            </div>
+
+                            <!-- 連動降靈室 CTA -->
+                            <div class="p-5 sm:p-6 rounded-2xl bg-ink text-paper space-y-3.5 sm:space-y-4">
+                                <div class="text-xs text-stone-400 tracking-widest uppercase">Interactive Dialogue</div>
+                                <h5 class="font-serif text-base sm:text-lg font-medium leading-snug">讀完祂的故事，有話想問${story.name}嗎？</h5>
+                                <p class="text-xs text-stone-300 leading-relaxed font-light">
+                                    前往賽博降靈室，直接向酷兒重寫後的${story.name}提問關於身體、信仰或性別的困惑。
+                                </p>
+                                <button type="button" onclick="jumpToDeityChat('${story.id}')"
+                                    class="w-full py-3.5 sm:py-3 px-4 rounded-xl bg-paper text-ink text-xs sm:text-sm font-medium hover:bg-stone-200 transition-colors flex items-center justify-center gap-2">
+                                    <span>向${story.name}發起降靈對話</span>
+                                    <span>→</span>
+                                </button>
+                            </div>
+                        </aside>
+                    </div>
+                </div>
+            `;
+
+            // 手機版點選專欄卡片時，平滑捲動至閱讀區
+            if (shouldScrollOnMobile && window.innerWidth < 640) {
+                reader.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        function jumpToDeityChat(deityId) {
+            switchChatDeity(deityId);
+            const room = document.getElementById('seance-room');
+            if (room) {
+                room.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+            setTimeout(() => focusChatInput(), 450);
+        }
+
+        /**
+         * -------------------------------------------------------
+         * 5. 賽博降靈室聊天機器人邏輯與頭像同步
+         * -------------------------------------------------------
+         */
+        function escapeHtml(str) {
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function updateActiveHeaderAvatar(deityId) {
+            const imgData = STORY_IMAGES[deityId];
+            const headerAvatar = document.getElementById('active-deity-avatar');
+            if (headerAvatar && imgData) {
+                headerAvatar.src = imgData.src;
+                headerAvatar.alt = `${imgData.alt}頭像`;
+                headerAvatar.className = `w-full h-full object-cover ${imgData.avatarPosition} scale-110`;
+                headerAvatar.onerror = function () {
+                    this.onerror = null;
+                    this.src = imgData.avatarFallback;
+                };
+            }
+        }
+
+        function switchChatDeity(deityId) {
+            activeDeityId = deityId;
+            const deity = DEITIES[deityId];
+
+            // 更新頂部分頁膠囊樣式
+            Object.keys(DEITIES).forEach(id => {
+                const btn = document.getElementById(`chat-tab-${id}`);
+                if (!btn) return;
+                const isSelected = id === deityId;
+                btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+                btn.className = `chat-tab pl-1.5 pr-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-all whitespace-nowrap ${
+                    isSelected ? DEITIES[id].activeTabClass : DEITIES[id].inactiveTabClass
+                }`;
+            });
+
+            // 更新目前降靈副標題與頭像
+            const subtitleEl = document.getElementById('active-deity-subtitle');
+            if (subtitleEl) subtitleEl.textContent = deity.subtitle;
+            updateActiveHeaderAvatar(deityId);
+
+            // 更新引導提問列
+            renderSuggestedPrompts();
+
+            // 渲染該神祇對話紀錄
+            renderChatMessages();
+        }
+
+        function renderSuggestedPrompts() {
+            const container = document.getElementById('suggested-prompts');
+            const deity = DEITIES[activeDeityId];
+            if (!container || !deity) return;
+
+            container.innerHTML = deity.prompts.map(prompt => `
+                <button type="button" onclick="sendQuickPrompt('${prompt.replace(/'/g, "\\'")}')"
+                    class="px-3 py-1.5 rounded-full bg-white border border-stone-200 text-stone-600 hover:border-stone-400 hover:text-ink text-xs whitespace-nowrap transition-colors shrink-0">
+                    ${prompt}
+                </button>
+            `).join('');
+        }
+
+        function renderChatMessages() {
+            const chatBox = document.getElementById('chat-messages');
+            const history = chatHistories[activeDeityId] || [];
+            const deity = DEITIES[activeDeityId];
+            const imgData = STORY_IMAGES[activeDeityId];
+
+            if (!chatBox) return;
+
+            chatBox.innerHTML = history.map(msg => {
+                const formattedText = escapeHtml(msg.text).replace(/\n/g, '<br />');
+                if (msg.role === 'user') {
+                    return `
+                        <div class="flex justify-end animate-fade-in">
+                            <div class="max-w-[85%] sm:max-w-[75%] rounded-2xl rounded-tr-sm bg-ink text-paper px-4 py-3 text-[15px] sm:text-sm leading-relaxed shadow-sm">
+                                ${formattedText}
+                            </div>
+                        </div>
+                    `;
+                }
+                return `
+                    <div class="flex items-start gap-2.5 sm:gap-3 animate-fade-in">
+                        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full overflow-hidden bg-[#FAF7F2] border border-stone-200/90 shrink-0 mt-0.5 shadow-xs">
+                            <img src="${imgData.src}" alt="${deity.name}頭像"
+                                class="w-full h-full object-cover ${imgData.avatarPosition} scale-110"
+                                onerror="this.onerror=null; this.src='${imgData.avatarFallback}';" />
+                        </div>
+                        <div class="space-y-1 max-w-[85%] sm:max-w-[78%]">
+                            <div class="text-[11px] font-serif text-stone-400 pl-1">${deity.name}</div>
+                            <div class="rounded-2xl rounded-tl-sm bg-paper border border-stone-200/80 text-stone-800 px-4 py-3 text-[15px] sm:text-sm leading-relaxed">
+                                ${formattedText}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // 若正在等待神祇回應，顯示降靈動畫
+            if (isGenerating) {
+                chatBox.innerHTML += `
+                    <div class="flex items-start gap-2.5 sm:gap-3 animate-fade-in">
+                        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full overflow-hidden bg-[#FAF7F2] border border-stone-200/90 shrink-0 mt-0.5">
+                            <img src="${imgData.src}" alt="${deity.name}頭像"
+                                class="w-full h-full object-cover ${imgData.avatarPosition} scale-110"
+                                onerror="this.onerror=null; this.src='${imgData.avatarFallback}';" />
+                        </div>
+                        <div class="rounded-2xl rounded-tl-sm bg-paper border border-stone-200/80 px-4 py-3.5 flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-stone-400 typing-dot"></span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-stone-400 typing-dot"></span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-stone-400 typing-dot"></span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function resetCurrentChat() {
+            if (isGenerating) return;
+            chatHistories[activeDeityId] = [{ role: 'model', text: DEITIES[activeDeityId].greeting }];
+            renderChatMessages();
+        }
+
+        function sendQuickPrompt(text) {
+            if (isGenerating) return;
+            const input = document.getElementById('chat-input');
+            if (input) {
+                input.value = text;
+                handleChatSubmit(new Event('submit'));
+            }
+        }
+
+        function handleTextareaKeydown(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                handleChatSubmit(new Event('submit'));
+            }
+        }
+
+        function focusChatInput() {
+            const input = document.getElementById('chat-input');
+            if (input) input.focus();
+        }
+
+        /**
+         * 呼叫 Gemini API 取得角色回覆（含指數退避重試與離線優雅降級）
+         */
+        async function fetchDeityResponse(deityId, history) {
+            const deity = DEITIES[deityId];
+            const apiKey = ""; // Canvas 執行環境將自動提供金鑰
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const contents = history.map(item => ({
+                role: item.role === 'user' ? 'user' : 'model',
+                parts: [{ text: item.text }]
+            }));
+
+            const payload = {
+                contents,
+                systemInstruction: {
+                    parts: [{ text: deity.systemPrompt }]
+                }
+            };
+
+            const delays = [1000, 2000, 4000];
+            for (let attempt = 0; attempt <= delays.length; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    const replyText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (replyText) {
+                        return replyText.trim();
+                    }
+                    throw new Error('Empty response');
+                } catch (err) {
+                    if (attempt < delays.length) {
+                        await new Promise(resolve => setTimeout(resolve, delays[attempt]));
+                    } else {
+                        // 若未連線或處於離線本機檢視，提供符合角色語氣的預設文學回覆
+                        const fallbacks = deity.fallbackReplies;
+                        return fallbacks[Math.floor(Math.random() * fallbacks.length)];
+                    }
+                }
+            }
+        }
+
+        async function handleChatSubmit(event) {
+            event.preventDefault();
+            if (isGenerating) return;
+
+            const input = document.getElementById('chat-input');
+            const sendBtn = document.getElementById('chat-send-btn');
+            const userText = input.value.trim();
+            if (!userText) return;
+
+            const targetDeityId = activeDeityId;
+            chatHistories[targetDeityId].push({ role: 'user', text: userText });
+            input.value = '';
+            input.style.height = 'auto';
+
+            isGenerating = true;
+            if (sendBtn) sendBtn.disabled = true;
+            renderChatMessages();
+
+            const reply = await fetchDeityResponse(targetDeityId, chatHistories[targetDeityId]);
+            chatHistories[targetDeityId].push({ role: 'model', text: reply });
+
+            isGenerating = false;
+            if (sendBtn) sendBtn.disabled = false;
+
+            if (activeDeityId === targetDeityId) {
+                renderChatMessages();
+            }
+        }
+
+        /**
+         * -------------------------------------------------------
+         * 6. 響應式導覽列、自動增高輸入框與懸浮按鈕控制
+         * -------------------------------------------------------
+         */
+        function toggleMobileMenu(forceState) {
+            const menu = document.getElementById('mobile-menu');
+            const iconPath = document.getElementById('menu-icon-path');
+            const isHidden = menu.classList.contains('hidden');
+            const shouldShow = typeof forceState === 'boolean' ? forceState : isHidden;
+            menu.classList.toggle('hidden', !shouldShow);
+            if (iconPath) {
+                iconPath.setAttribute('d', shouldShow ? 'M6 18L18 6M6 6l12 12' : 'M4 7h16M4 12h16M4 17h16');
+            }
+        }
+
+        function setupFloatingButtonObserver() {
+            const seanceRoom = document.getElementById('seance-room');
+            const floatingBtn = document.getElementById('floating-seance-btn');
+            if (!seanceRoom || !floatingBtn || !('IntersectionObserver' in window)) return;
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        floatingBtn.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
+                    } else {
+                        floatingBtn.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
+                    }
+                });
+            }, { threshold: 0.15 });
+
+            observer.observe(seanceRoom);
+        }
+
+        /**
+         * -------------------------------------------------------
+         * 7. 頁面初始化
+         * -------------------------------------------------------
+         */
+        window.addEventListener('DOMContentLoaded', () => {
+            const menuBtn = document.getElementById('mobile-menu-btn');
+            if (menuBtn) {
+                menuBtn.addEventListener('click', () => toggleMobileMenu());
+            }
+
+            // 輸入框自動調整高度
+            const chatInput = document.getElementById('chat-input');
+            if (chatInput) {
+                chatInput.addEventListener('input', function () {
+                    this.style.height = 'auto';
+                    this.style.height = Math.min(this.scrollHeight, 128) + 'px';
+                });
+            }
+
+            selectStory('nezha', false);
+            switchChatDeity('nezha');
+            setupFloatingButtonObserver();
+        });
+    </script>
+</body>
+</html>
